@@ -1,0 +1,9 @@
+---
+interface Props {
+  tags: string[];
+}
+---
+
+<ul class="chips tags" aria-label="Tags">
+  {Astro.props.tags.map((tag) => <li>{tag}</li>)}
+</ul>

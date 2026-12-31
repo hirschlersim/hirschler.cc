@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { getImage, Image } from 'astro:assets';
+import RepoMeta from '../../components/RepoMeta.astro';
+import Tags from '../../components/Tags.astro';
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { data } = Astro.props.project;
+const { Content } = await render(Astro.props.project);
+const preview = await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg', layout: 'none' });
+---
+
+<Base
+  title={`${data.title} | Simon Hirschler`}
+  description={data.summary}
+  image={preview.src}
+  imageAlt={data.coverAlt}
+  type="article"
+>
+  <main class="narrow">
+    <nav aria-label="Back"><a href="/#projects">All projects</a></nav>
+    <article>
+      <Image class="cover" src={data.cover} alt={data.coverAlt} width={1200} sizes="(min-width: 44rem) 42rem, 95vw" loading="eager" fetchpriority="high" />
+      <h1>{data.title}</h1>
+      <p>{data.summary}</p>
+      <Tags tags={data.tags} />
+      {
+        data.repo && (
+          <div class="repo">
+            <a href={`https://github.com/${data.repo}`}>View on GitHub</a>
+            <RepoMeta repo={data.repo} />
+          </div>
+        )
+      }
+      <div class="prose"><Content /></div>
+    </article>
+  </main>
+</Base>

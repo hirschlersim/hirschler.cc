@@ -1,0 +1,20 @@
+---
+import { getRepoData } from '../lib/github';
+
+interface Props {
+  repo: string;
+}
+
+const data = await getRepoData(Astro.props.repo);
+const pushed = data?.pushedAt.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+{
+  data && (
+    <ul class="repo-meta">
+      {data.language && <li>{data.language}</li>}
+      {data.stars > 0 && <li>{data.stars} {data.stars === 1 ? 'star' : 'stars'}</li>}
+      <li>Last push <time datetime={data.pushedAt.toISOString()}>{pushed}</time></li>
+    </ul>
+  )
+}

@@ -1,0 +1,112 @@
+---
+import ProjectCard from '../components/ProjectCard.astro';
+import StepResponse from '../components/StepResponse.astro';
+import Base from '../layouts/Base.astro';
+import { getProjects } from '../lib/projects';
+
+const projects = await getProjects();
+const featured = projects.filter(({ data }) => data.featured);
+const more = projects.filter(({ data }) => !data.featured);
+---
+
+<Base
+  title="Simon Hirschler"
+  description="Simon Hirschler, Master's student in automation and control engineering and research assistant at Fraunhofer ITWM."
+>
+  <main>
+    <header>
+      <StepResponse />
+
+      <h1>Simon Hirschler</h1>
+
+      <p>I'm a Master's student in Automation and Control Engineering with a strong interest in industrial software engineering, real-time data acquisition, control systems and scientific computing.</p>
+      <p>I work as a research assistant (HiWi) at the Fraunhofer Institute for Industrial Mathematics (ITWM), where I develop software for industrial measurement systems and high-throughput data acquisition pipelines.</p>
+      <p>Reach me at <a href="mailto:hirschlersim@gmail.com">hirschlersim@gmail.com</a>, or see my code on <a href="https://github.com/hirschlersim">GitHub</a>.</p>
+    </header>
+
+    <section aria-labelledby="projects">
+      <h2 id="projects">Projects</h2>
+      <ul class="cards">
+        {featured.map((project) => <ProjectCard project={project} />)}
+      </ul>
+      {
+        more.length > 0 && (
+          <>
+            <h3>More projects</h3>
+            <ul class="goals">
+              {more.map(({ id, data }) => (
+                <li><a href={`/projects/${id}/`}>{data.title}</a>: {data.summary}</li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="about">
+      <h2 id="about">About me</h2>
+      <p>My interests lie at the intersection of:</p>
+      <ul class="interests">
+        <li>Control engineering</li>
+        <li>Robotics</li>
+        <li>Distributed measurement systems</li>
+        <li>Scientific and industrial software development</li>
+        <li>Signal processing</li>
+        <li>Embedded and hardware-oriented software</li>
+        <li>Real-time visualization</li>
+        <li>Modern C++ and Python</li>
+      </ul>
+      <p class="statement">I enjoy designing complete software systems, from communicating with hardware and acquiring measurement data to processing signals and developing intuitive desktop applications for visualization and analysis.</p>
+    </section>
+
+    <section aria-labelledby="learning">
+      <h2 id="learning">Current learning goals</h2>
+      <ul class="goals">
+        <li>Modern C++ (C++20/23 patterns)</li>
+        <li>ROS 2</li>
+        <li>Distributed systems</li>
+        <li>High-performance computing</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="tech">
+      <h2 id="tech">Technologies</h2>
+      <dl class="tech">
+        <div>
+          <dt>Languages</dt>
+          <dd>
+            <ul class="chips">
+              <li style="--brand:#3776AB">Python</li>
+              <li style="--brand:#00599C">C++</li>
+              <li style="--brand:#A8B9CC">C</li>
+              <li style="--brand:#E16737">MATLAB</li>
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>Industrial hardware</dt>
+          <dd>
+            <ul class="chips">
+              <li style="--brand:#004B87">National Instruments</li>
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>DevOps</dt>
+          <dd>
+            <ul class="chips">
+              <li style="--brand:#2496ED">Docker</li>
+              <li style="--brand:#F05032">Git</li>
+              <li style="--brand:#FCC624">Linux</li>
+            </ul>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="contact">
+      <h2 id="contact">Contact</h2>
+      <p>Email: <a href="mailto:hirschlersim@gmail.com">hirschlersim@gmail.com</a><br />GitHub: <a href="https://github.com/hirschlersim">hirschlersim</a></p>
+    </section>
+  </main>
+</Base>
