@@ -30,6 +30,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F4F7F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#172027" media="(prefers-color-scheme: dark)" />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:site_name" content="Simon Hirschler" />
@@ -42,6 +44,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="site-header">
+      <div>
+        <a class="site-name" href="/">Simon Hirschler</a>
+        <nav aria-label="Sections">
+          <a href="/#projects">Projects</a>
+          <a href="/#about">About</a>
+          <a href="/#tech">Skills</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
     <slot />
     <footer>© {new Date().getFullYear()} Simon Hirschler</footer>
   </body>

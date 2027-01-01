@@ -7,17 +7,26 @@ import Tags from '../../components/Tags.astro';
 import Base from '../../layouts/Base.astro';
 import { getReadmeImage } from '../../lib/images';
 import { getProjects } from '../../lib/projects';
+import { getSections } from '../../lib/readme';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
-  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, previous: projects[i - 1], next: projects[i + 1] },
+  }));
 }
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  previous?: CollectionEntry<'projects'>;
+  next?: CollectionEntry<'projects'>;
 }
 
-const { data, rendered } = Astro.props.project;
+const { project, previous, next } = Astro.props;
+const { data } = project;
+const html = project.rendered?.html ?? '';
+const sections = getSections(html);
 const image = data.cover && getReadmeImage(data.cover.file);
 const cover = image && (image.still ?? image.original);
 // Preview for social networks. SVG is not supported there.
@@ -34,16 +43,38 @@ const preview =
   imageAlt={preview && data.cover?.alt}
   type="article"
 >
-  <main class="narrow">
-    <nav aria-label="Back"><a href="/#projects">All projects</a></nav>
-    <article>
+  <main class="project" id="content">
+    <header class="project-header">
+      <p class="back"><a href="/#projects">All projects</a></p>
       <h1>{data.title}</h1>
-      {data.tags.length > 0 && <Tags tags={data.tags} />}
-      <div class="repo">
-        <a href={data.url}>View on GitHub</a>
+      <div class="project-meta">
+        <a class="source" href={data.url}>View on GitHub</a>
         <RepoMeta data={data} />
       </div>
-      <Readme html={rendered?.html ?? ''} />
-    </article>
+      {data.tags.length > 0 && <Tags tags={data.tags} />}
+    </header>
+
+    {
+      sections.length > 2 && (
+        <>
+          {/* Phones get a menu that opens, wide screens a list beside the text */}
+          <details class="contents-menu">
+            <summary>On this page</summary>
+            <ul>{sections.map(({ id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}</ul>
+          </details>
+          <nav class="contents" aria-label="On this page">
+            <p>On this page</p>
+            <ul>{sections.map(({ id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}</ul>
+          </nav>
+        </>
+      )
+    }
+
+    <article><Readme html={html} /></article>
+
+    <nav class="pager" aria-label="More projects">
+      {previous && <a class="previous" href={`/projects/${previous.id}/`} rel="prev"><span>Previous project</span>{previous.data.title}</a>}
+      {next && <a class="next" href={`/projects/${next.id}/`} rel="next"><span>Next project</span>{next.data.title}</a>}
+    </nav>
   </main>
 </Base>

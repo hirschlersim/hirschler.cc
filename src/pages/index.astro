@@ -3,6 +3,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import StepResponse from '../components/StepResponse.astro';
 import Base from '../layouts/Base.astro';
 import { getProjects } from '../lib/projects';
+import { portfolio } from '../portfolio.config';
 
 const projects = await getProjects();
 ---
@@ -11,15 +12,20 @@ const projects = await getProjects();
   title="Simon Hirschler"
   description="Simon Hirschler, Master's student in automation and control engineering and research assistant at Fraunhofer ITWM."
 >
-  <main>
-    <header>
+  <main id="content">
+    <header class="hero">
       <StepResponse />
 
       <h1>Simon Hirschler</h1>
 
-      <p>I'm a Master's student in Automation and Control Engineering with a strong interest in industrial software engineering, real-time data acquisition, control systems and scientific computing.</p>
+      <p class="lead">I'm a Master's student in Automation and Control Engineering with a strong interest in industrial software engineering, real-time data acquisition, control systems and scientific computing.</p>
       <p>I work as a research assistant (HiWi) at the Fraunhofer Institute for Industrial Mathematics (ITWM), where I develop software for industrial measurement systems and high-throughput data acquisition pipelines.</p>
-      <p>Reach me at <a href="mailto:hirschlersim@gmail.com">hirschlersim@gmail.com</a>, or see my code on <a href="https://github.com/hirschlersim">GitHub</a>.</p>
+      <ul class="actions">
+        <li><a href="mailto:hirschlersim@gmail.com">Email</a></li>
+        <li><a href={`https://github.com/${portfolio.githubUser}`}>GitHub</a></li>
+        {portfolio.linkedInUrl && <li><a href={portfolio.linkedInUrl}>LinkedIn</a></li>}
+        {portfolio.cvUrl && <li><a href={portfolio.cvUrl}>CV</a></li>}
+      </ul>
     </header>
 
     <section aria-labelledby="projects">
@@ -29,8 +35,9 @@ const projects = await getProjects();
       </ul>
     </section>
 
-    <section aria-labelledby="about">
+    <section class="row" aria-labelledby="about">
       <h2 id="about">About me</h2>
+      <div>
       <p>My interests lie at the intersection of:</p>
       <ul class="interests">
         <li>Control engineering</li>
@@ -43,20 +50,24 @@ const projects = await getProjects();
         <li>Modern C++ and Python</li>
       </ul>
       <p class="statement">I enjoy designing complete software systems, from communicating with hardware and acquiring measurement data to processing signals and developing intuitive desktop applications for visualization and analysis.</p>
+      </div>
     </section>
 
-    <section aria-labelledby="learning">
+    <section class="row" aria-labelledby="learning">
       <h2 id="learning">Current learning goals</h2>
+      <div>
       <ul class="goals">
         <li>Modern C++ (C++20/23 patterns)</li>
         <li>ROS 2</li>
         <li>Distributed systems</li>
         <li>High-performance computing</li>
       </ul>
+      </div>
     </section>
 
-    <section aria-labelledby="tech">
+    <section class="row" aria-labelledby="tech">
       <h2 id="tech">Technologies</h2>
+      <div>
       <dl class="tech">
         <div>
           <dt>Languages</dt>
@@ -88,11 +99,14 @@ const projects = await getProjects();
           </dd>
         </div>
       </dl>
+      </div>
     </section>
 
-    <section aria-labelledby="contact">
+    <section class="row" aria-labelledby="contact">
       <h2 id="contact">Contact</h2>
+      <div>
       <p>Email: <a href="mailto:hirschlersim@gmail.com">hirschlersim@gmail.com</a><br />GitHub: <a href="https://github.com/hirschlersim">hirschlersim</a></p>
+      </div>
     </section>
   </main>
 </Base>

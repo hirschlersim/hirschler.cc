@@ -12,16 +12,20 @@ interface Props {
 const { id, data } = Astro.props.project;
 const image = data.cover && getReadmeImage(data.cover.file);
 const cover = image && (image.still ?? image.original);
+// PNGs are mostly plots and diagrams. They are shown whole, photos and animations fill the frame.
+const isPlot = image?.original.format === 'png' || image?.original.format === 'svg';
 ---
 
 <li class="card">
-  {
-    cover && data.cover ? (
-      <Image src={cover} alt={data.cover.alt} width={Math.min(cover.width, 640)} sizes="(min-width: 60rem) 29rem, (min-width: 40rem) 48vw, 95vw" />
-    ) : (
-      <div class="no-cover" aria-hidden="true">{data.title}</div>
-    )
-  }
+  <div class:list={['card-cover', { plot: isPlot }]}>
+    {
+      cover && data.cover ? (
+        <Image src={cover} alt={data.cover.alt} width={Math.min(cover.width, 960)} sizes="(min-width: 60rem) 30rem, (min-width: 40rem) 48vw, 95vw" />
+      ) : (
+        <span aria-hidden="true">{data.title}</span>
+      )
+    }
+  </div>
   <div class="card-body">
     <h3><a href={`/projects/${id}/`}>{data.title}</a></h3>
     {data.summary && <p>{data.summary}</p>}

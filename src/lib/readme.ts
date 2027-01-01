@@ -11,6 +11,8 @@ export interface ImageTag {
   alt: string;
   /** As written in the README: "300" or "50%" */
   width?: string;
+  /** The image is the content of a link, so it can't be a link or button itself */
+  insideLink: boolean;
 }
 
 export interface ProcessedReadme {
@@ -161,13 +163,20 @@ export async function replaceImages(html: string, callback: (image: ImageTag) =>
     const value = tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
     return value === undefined ? undefined : unescape(value);
   };
-  const parts = html.split(/(<img [^>]*>)/);
+  const parts = html.split(/(<img [^>]*>|<a [^>]*>|<\/a>)/);
+  let insideLink = false;
   const replaced = await Promise.all(
-    parts.map((part) =>
-      part.startsWith('<img ')
-        ? callback({ src: attribute(part, 'src') ?? '', alt: attribute(part, 'alt') ?? '', width: attribute(part, 'width') })
-        : part,
-    ),
+    parts.map((part) => {
+      if (part.startsWith('<a ')) insideLink = true;
+      if (part === '</a>') insideLink = false;
+      if (!part.startsWith('<img ')) return part;
+      return callback({
+        src: attribute(part, 'src') ?? '',
+        alt: attribute(part, 'alt') ?? '',
+        width: attribute(part, 'width'),
+        insideLink,
+      });
+    }),
   );
   return replaced.join('');
 }
@@ -179,4 +188,11 @@ export function tag(name: string, attributes: Record<string, string | number | u
     .map(([key, value]) => ` ${key}="${escape(String(value))}"`)
     .join('');
   return `<${name}${text}>`;
+}
+
+/** The main sections of a README, for the table of contents */
+export function getSections(html: string): { id: string; text: string }[] {
+  return [...html.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)]
+    .filter((match) => match[1] !== 'footnote-label')
+    .map((match) => ({ id: match[1]!, text: unescape(match[2]!.replace(/<[^>]+>/g, '')).trim() }));
 }

@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import { statSync } from 'node:fs';
 import { getReadmeImage } from '../lib/images';
 import { replaceImages, tag } from '../lib/readme';
-import 'temml/dist/Temml-Local.css';
+import mathCss from '../styles/math.css?url';
 
 interface Props {
   /** Sanitized by the GitHub loader */
@@ -12,36 +12,45 @@ interface Props {
 
 const SIZES = '(min-width: 44rem) 42rem, 95vw';
 
-const html = await replaceImages(Astro.props.html, async ({ src, alt, width }) => {
+const html = await replaceImages(Astro.props.html, async ({ src, alt, width, insideLink }) => {
   const { original, still } = getReadmeImage(src);
   const shown = still ?? original;
-  const style = width ? `width: ${width.endsWith('%') ? width : `${width}px`}` : undefined;
-
-  // SVGs are sharp at any size and stay as they are
-  if (shown.format === 'svg') {
-    return tag('img', { src: shown.src, alt, width: shown.width, height: shown.height, style, loading: 'lazy' });
-  }
-  const image = await getImage({ src: shown, width: Math.min(shown.width, 1344), layout: 'constrained', format: 'webp' });
-  const img = tag('img', {
-    src: image.src,
-    srcset: image.srcSet.attribute || undefined,
-    sizes: image.srcSet.attribute ? SIZES : undefined,
+  const common = {
     alt,
     width: shown.width,
     height: shown.height,
-    style,
+    style: width ? `width: ${width.endsWith('%') ? width : `${width}px`}` : undefined,
     loading: 'lazy',
     decoding: 'async',
-  });
-  if (!still) return img;
+  };
+  // Without JavaScript, the link simply opens the large image
+  const zoomable = (img: string, href: string) =>
+    insideLink ? img : `${tag('a', { class: 'zoom', href, 'aria-label': `Enlarge image: ${alt || 'no description'}` })}${img}</a>`;
 
-  const megabytes = (statSync(`src/generated/readme-images/${src}`).size / 1e6).toFixed(1);
-  const button = tag('button', { class: 'animation', type: 'button', 'data-animation': original.src });
-  return `${button}${img}<span class="animation-label">Play animation (${megabytes} MB)</span></button>`;
+  // SVGs are sharp at any size and stay as they are
+  if (shown.format === 'svg') return zoomable(tag('img', { src: shown.src, ...common }), shown.src);
+
+  const image = await getImage({ src: shown, width: Math.min(shown.width, 1344), layout: 'constrained', format: 'webp' });
+  const srcset = image.srcSet.attribute || undefined;
+  const img = tag('img', { src: image.src, srcset, sizes: srcset && SIZES, ...common });
+
+  if (still && !insideLink) {
+    const megabytes = (statSync(`src/generated/readme-images/${src}`).size / 1e6).toFixed(1);
+    const button = tag('button', { class: 'animation', type: 'button', 'data-animation': original.src });
+    return `${button}${img}<span class="animation-label">Play animation (${megabytes} MB)</span></button>`;
+  }
+  const large = await getImage({ src: shown, width: Math.min(shown.width, 2400), layout: 'none', format: 'webp' });
+  return zoomable(img, large.src);
 });
 ---
 
+{html.includes('<math') && <link rel="stylesheet" href={mathCss} />}
 <div class="prose" set:html={html} />
+
+<dialog class="lightbox" aria-label="Enlarged image">
+  <button type="button" autofocus>Close</button>
+  <p></p>
+</dialog>
 
 <script>
   // The animation is downloaded on the first click. Another click shows the still image again.
@@ -56,4 +65,23 @@ const html = await replaceImages(Astro.props.html, async ({ src, alt, width }) =
       label.textContent = playing ? 'Stop animation' : still.label;
     });
   }
+
+  // Click to enlarge. <dialog> handles Esc and keyboard focus by itself.
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const caption = dialog.querySelector('p')!;
+  const large = new Image();
+  caption.before(large);
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a.zoom')) {
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return; // open in a new tab as usual
+      event.preventDefault();
+      const alt = link.querySelector('img')!.alt;
+      large.src = link.href;
+      large.alt = alt;
+      caption.textContent = alt;
+      dialog.showModal();
+    });
+  }
+  dialog.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => large.removeAttribute('src'));
 </script>
