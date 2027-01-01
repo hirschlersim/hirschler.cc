@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
+import { getReadmeImage } from '../lib/images';
 import RepoMeta from './RepoMeta.astro';
 import Tags from './Tags.astro';
 
@@ -9,14 +10,22 @@ interface Props {
 }
 
 const { id, data } = Astro.props.project;
+const image = data.cover && getReadmeImage(data.cover.file);
+const cover = image && (image.still ?? image.original);
 ---
 
 <li class="card">
-  <Image src={data.cover} alt={data.coverAlt} width={640} sizes="(min-width: 60rem) 29rem, (min-width: 40rem) 48vw, 95vw" />
+  {
+    cover && data.cover ? (
+      <Image src={cover} alt={data.cover.alt} width={Math.min(cover.width, 640)} sizes="(min-width: 60rem) 29rem, (min-width: 40rem) 48vw, 95vw" />
+    ) : (
+      <div class="no-cover" aria-hidden="true">{data.title}</div>
+    )
+  }
   <div class="card-body">
     <h3><a href={`/projects/${id}/`}>{data.title}</a></h3>
-    <p>{data.summary}</p>
-    <Tags tags={data.tags} />
-    {data.repo && <RepoMeta repo={data.repo} />}
+    {data.summary && <p>{data.summary}</p>}
+    {data.tags.length > 0 && <Tags tags={data.tags} />}
+    <RepoMeta data={data} />
   </div>
 </li>

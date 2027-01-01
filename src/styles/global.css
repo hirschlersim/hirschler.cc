@@ -255,3 +255,40 @@ article h1 { font-size: clamp(2rem, 7vw, 3rem); margin-bottom: 1rem; }
 @media (prefers-color-scheme: dark) {
   .astro-code, .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
 }
+
+/* README content */
+.no-cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  padding: 1rem;
+  border-bottom: 1px solid var(--rule);
+  font: 1.5rem var(--head);
+  color: var(--muted);
+}
+.formula { overflow-x: auto; margin: 0 0 1rem; padding: 0.25rem 0; font-size: 0.88em; }
+.nowrap { white-space: nowrap; }
+.formula:focus-visible { outline: 2px solid var(--trace); }
+.animation {
+  position: relative;
+  display: block;
+  margin: 1.5rem 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.animation:focus-visible { outline: 2px solid var(--trace); outline-offset: 3px; }
+.prose .animation img { margin: 0; }
+.animation-label {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 0.95rem var(--head);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

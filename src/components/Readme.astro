@@ -1,0 +1,59 @@
+---
+import { getImage } from 'astro:assets';
+import { statSync } from 'node:fs';
+import { getReadmeImage } from '../lib/images';
+import { replaceImages, tag } from '../lib/readme';
+import 'temml/dist/Temml-Local.css';
+
+interface Props {
+  /** Sanitized by the GitHub loader */
+  html: string;
+}
+
+const SIZES = '(min-width: 44rem) 42rem, 95vw';
+
+const html = await replaceImages(Astro.props.html, async ({ src, alt, width }) => {
+  const { original, still } = getReadmeImage(src);
+  const shown = still ?? original;
+  const style = width ? `width: ${width.endsWith('%') ? width : `${width}px`}` : undefined;
+
+  // SVGs are sharp at any size and stay as they are
+  if (shown.format === 'svg') {
+    return tag('img', { src: shown.src, alt, width: shown.width, height: shown.height, style, loading: 'lazy' });
+  }
+  const image = await getImage({ src: shown, width: Math.min(shown.width, 1344), layout: 'constrained', format: 'webp' });
+  const img = tag('img', {
+    src: image.src,
+    srcset: image.srcSet.attribute || undefined,
+    sizes: image.srcSet.attribute ? SIZES : undefined,
+    alt,
+    width: shown.width,
+    height: shown.height,
+    style,
+    loading: 'lazy',
+    decoding: 'async',
+  });
+  if (!still) return img;
+
+  const megabytes = (statSync(`src/generated/readme-images/${src}`).size / 1e6).toFixed(1);
+  const button = tag('button', { class: 'animation', type: 'button', 'data-animation': original.src });
+  return `${button}${img}<span class="animation-label">Play animation (${megabytes} MB)</span></button>`;
+});
+---
+
+<div class="prose" set:html={html} />
+
+<script>
+  // The animation is downloaded on the first click. Another click shows the still image again.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-animation]')) {
+    const img = button.querySelector('img')!;
+    const label = button.querySelector('span')!;
+    const still = { src: img.src, srcset: img.srcset, label: label.textContent };
+    button.addEventListener('click', () => {
+      const playing = button.classList.toggle('playing');
+      img.srcset = playing ? '' : still.srcset;
+      img.src = playing ? button.dataset.animation! : still.src;
+      label.textContent = playing ? 'Stop animation' : still.label;
+    });
+  }
+</script>

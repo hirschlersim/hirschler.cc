@@ -1,20 +1,16 @@
 ---
-import { getRepoData } from '../lib/github';
+import type { CollectionEntry } from 'astro:content';
 
 interface Props {
-  repo: string;
+  data: CollectionEntry<'projects'>['data'];
 }
 
-const data = await getRepoData(Astro.props.repo);
-const pushed = data?.pushedAt.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const { language, stars, pushedAt } = Astro.props.data;
+const pushed = pushedAt.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
-{
-  data && (
-    <ul class="repo-meta">
-      {data.language && <li>{data.language}</li>}
-      {data.stars > 0 && <li>{data.stars} {data.stars === 1 ? 'star' : 'stars'}</li>}
-      <li>Last push <time datetime={data.pushedAt.toISOString()}>{pushed}</time></li>
-    </ul>
-  )
-}
+<ul class="repo-meta">
+  {language && <li>{language}</li>}
+  {stars > 0 && <li>{stars} {stars === 1 ? 'star' : 'stars'}</li>}
+  <li>Last push <time datetime={pushedAt.toISOString()}>{pushed}</time></li>
+</ul>

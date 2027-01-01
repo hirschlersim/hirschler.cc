@@ -5,8 +5,6 @@ import Base from '../layouts/Base.astro';
 import { getProjects } from '../lib/projects';
 
 const projects = await getProjects();
-const featured = projects.filter(({ data }) => data.featured);
-const more = projects.filter(({ data }) => !data.featured);
 ---
 
 <Base
@@ -27,20 +25,8 @@ const more = projects.filter(({ data }) => !data.featured);
     <section aria-labelledby="projects">
       <h2 id="projects">Projects</h2>
       <ul class="cards">
-        {featured.map((project) => <ProjectCard project={project} />)}
+        {projects.map((project) => <ProjectCard project={project} />)}
       </ul>
-      {
-        more.length > 0 && (
-          <>
-            <h3>More projects</h3>
-            <ul class="goals">
-              {more.map(({ id, data }) => (
-                <li><a href={`/projects/${id}/`}>{data.title}</a>: {data.summary}</li>
-              ))}
-            </ul>
-          </>
-        )
-      }
     </section>
 
     <section aria-labelledby="about">

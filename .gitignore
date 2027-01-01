@@ -2,3 +2,5 @@ node_modules/
 dist/
 .astro/
 .env
+# README images, downloaded at build time
+src/generated/
