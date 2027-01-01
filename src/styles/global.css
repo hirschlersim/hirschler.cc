@@ -421,7 +421,8 @@ td .zoom, td .animation { margin: 0.25rem 0; }
   .site-header, .skip, .contents, .contents-menu, .pager, .back, .animation-label, .lightbox, .actions { display: none !important; }
   .project { display: block; padding: 0; }
   .project > article { max-width: none; }
-  svg.plot { height: 38mm; overflow: hidden; }
+  svg.plot { height: auto; overflow: hidden; }
+  .row { break-inside: avoid; }
   .trace { animation: none; stroke-dasharray: none; }
   .trace-end { animation: none; }
   h1 { font-size: 24pt; }
