@@ -81,7 +81,7 @@ const html = await replaceImages(Astro.props.html, async ({ src, alt, width, ins
         label.textContent = 'Stop animation';
       } else {
         gif = undefined;
-        label.textContent = 'Loading failed. Click to try again.';
+        label.textContent = 'Loading failed. Try again?';
       }
     });
   }
