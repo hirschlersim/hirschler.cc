@@ -15,6 +15,7 @@ const en = {
   email: 'Email',
   cv: 'CV',
   projects: 'Projects',
+  projectsNote: '', // only needed in German
   about: 'About me',
   interestsIntro: 'My interests lie at the intersection of:',
   interests: [
@@ -32,7 +33,7 @@ const en = {
   learning: 'Current learning goals',
   goals: ['Modern C++ (C++20/23 patterns)', 'ROS 2', 'Distributed systems', 'High-performance computing'],
   tech: 'Technologies',
-  languages: 'Languages',
+  languages: 'Programming languages',
   hardware: 'Industrial hardware',
   contact: 'Contact',
 };
@@ -48,6 +49,7 @@ const de: typeof en = {
   email: 'E-Mail',
   cv: 'Lebenslauf',
   projects: 'Projekte',
+  projectsNote: 'Die Projektseiten sind auf Englisch.',
   about: 'Über mich',
   interestsIntro: 'Meine Interessen liegen an der Schnittstelle von:',
   interests: [
@@ -65,7 +67,7 @@ const de: typeof en = {
   learning: 'Aktuelle Lernziele',
   goals: ['Modernes C++ (C++20/23-Patterns)', 'ROS 2', 'Verteilte Systeme', 'Hochleistungsrechnen (HPC)'],
   tech: 'Technologien',
-  languages: 'Sprachen',
+  languages: 'Programmiersprachen',
   hardware: 'Industrielle Hardware',
   contact: 'Kontakt',
 };

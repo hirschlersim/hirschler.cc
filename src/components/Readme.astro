@@ -53,16 +53,36 @@ const html = await replaceImages(Astro.props.html, async ({ src, alt, width, ins
 </dialog>
 
 <script>
-  // The animation is downloaded on the first click. Another click shows the still image again.
+  // A click downloads the animation. The still image stays until the download is complete.
+  // Another click cancels the download or stops the animation.
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-animation]')) {
     const img = button.querySelector('img')!;
     const label = button.querySelector('span')!;
     const still = { src: img.src, srcset: img.srcset, label: label.textContent };
-    button.addEventListener('click', () => {
-      const playing = button.classList.toggle('playing');
-      img.srcset = playing ? '' : still.srcset;
-      img.src = playing ? button.dataset.animation! : still.src;
-      label.textContent = playing ? 'Stop animation' : still.label;
+    let gif: HTMLImageElement | undefined; // set while loading or playing
+
+    button.addEventListener('click', async () => {
+      if (gif) {
+        gif.src = ''; // cancels the download
+        gif = undefined;
+        img.src = still.src;
+        img.srcset = still.srcset;
+        label.textContent = still.label;
+        return;
+      }
+      const current = (gif = new Image());
+      current.src = button.dataset.animation!;
+      label.textContent = 'Loading…';
+      const loaded = await current.decode().then(() => true, () => false);
+      if (gif !== current) return; // cancelled in the meantime
+      if (loaded) {
+        img.srcset = '';
+        img.src = current.src;
+        label.textContent = 'Stop animation';
+      } else {
+        gif = undefined;
+        label.textContent = 'Loading failed. Click to try again.';
+      }
     });
   }
 
