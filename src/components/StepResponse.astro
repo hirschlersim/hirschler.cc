@@ -1,5 +1,12 @@
+---
+interface Props {
+  /** Description for screen readers */
+  label: string;
+}
+---
+
 {/* The grid and the setpoint run past the edges of the page; global.css clips them there */}
-<svg class="plot" viewBox="0 0 704 200" preserveAspectRatio="xMinYMid slice" role="img" aria-label="Step response of a second-order control loop: the output overshoots once and settles on the setpoint.">
+<svg class="plot" viewBox="0 0 704 200" preserveAspectRatio="xMinYMid slice" role="img" aria-label={Astro.props.label}>
   <defs>
     <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
       <path class="grid-line" d="M16 0V80M32 0V80M48 0V80M64 0V80M0 16H80M0 32H80M0 48H80M0 64H80"/>

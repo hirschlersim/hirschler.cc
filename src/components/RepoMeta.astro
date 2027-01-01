@@ -1,16 +1,23 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import type { Lang } from '../home-text';
 
 interface Props {
   data: CollectionEntry<'projects'>['data'];
+  lang?: Lang;
 }
 
-const { language, stars, pushedAt } = Astro.props.data;
-const pushed = pushedAt.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const { data, lang = 'en' } = Astro.props;
+const { language, stars, pushedAt } = data;
+const words = {
+  en: { locale: 'en-GB', star: 'star', stars: 'stars', push: 'Last push' },
+  de: { locale: 'de-DE', star: 'Stern', stars: 'Sterne', push: 'Letzter Push' },
+}[lang];
+const pushed = pushedAt.toLocaleDateString(words.locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <ul class="repo-meta">
   {language && <li>{language}</li>}
-  {stars > 0 && <li>{stars} {stars === 1 ? 'star' : 'stars'}</li>}
-  <li>Last push <time datetime={pushedAt.toISOString()}>{pushed}</time></li>
+  {stars > 0 && <li>{stars} {stars === 1 ? words.star : words.stars}</li>}
+  <li>{words.push} <time datetime={pushedAt.toISOString()}>{pushed}</time></li>
 </ul>

@@ -19,6 +19,10 @@ My portfolio website, built with [Astro](https://astro.build). The project pages
 
 Changes show up with the next build: daily, or right away with Actions > Daily rebuild > Run workflow. A renamed repository gets a new address, so add a line to `public/_redirects`.
 
+## Home page text
+
+English and German are both in [src/home-text.ts](src/home-text.ts). The flag in the top bar switches between `/` and `/de/`. Project texts come from GitHub and stay as they are.
+
 ## Run locally
 
 Needs the Node version in `.nvmrc`.

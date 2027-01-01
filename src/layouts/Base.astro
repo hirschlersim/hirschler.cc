@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import LanguageSwitch from '../components/LanguageSwitch.astro';
+import { homeText, type Lang } from '../home-text';
 
 interface Props {
   title: string;
@@ -9,6 +11,9 @@ interface Props {
   imageAlt?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  lang?: Lang;
+  /** The page exists in both languages: shows the flag */
+  translated?: boolean;
 }
 
 const {
@@ -18,12 +23,15 @@ const {
   imageAlt = 'Simon Hirschler, with the step response of a control loop',
   type = 'website',
   noindex = false,
+  lang = 'en',
+  translated = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const { url: home, menu } = homeText[lang];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,6 +41,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="theme-color" content="#F4F7F6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#172027" media="(prefers-color-scheme: dark)" />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {
+      translated && (
+        <>
+          <link rel="alternate" hreflang="en" href={new URL(homeText.en.url, Astro.site)} />
+          <link rel="alternate" hreflang="de" href={new URL(homeText.de.url, Astro.site)} />
+        </>
+      )
+    }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:site_name" content="Simon Hirschler" />
@@ -45,16 +61,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <a class="skip" href="#content">Skip to content</a>
+    <a class="skip" href="#content">{menu.skip}</a>
     <header class="site-header">
       <div>
-        <a class="site-name" href="/">Simon Hirschler</a>
-        <nav aria-label="Sections">
-          <a href="/#projects">Projects</a>
-          <a href="/#about">About</a>
-          <a href="/#tech">Skills</a>
-          <a href="/#contact">Contact</a>
+        <a class="site-name" href={home}>Simon Hirschler</a>
+        <nav aria-label={menu.label}>
+          <a href={`${home}#projects`}>{menu.projects}</a>
+          <a href={`${home}#about`}>{menu.about}</a>
+          <a href={`${home}#tech`}>{menu.tech}</a>
+          <a href={`${home}#contact`}>{menu.contact}</a>
         </nav>
+        {translated && <LanguageSwitch lang={lang} />}
       </div>
     </header>
     <slot />

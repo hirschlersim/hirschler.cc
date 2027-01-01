@@ -1,0 +1,32 @@
+---
+import { homeText, type Lang } from '../home-text';
+
+interface Props {
+  /** Language of the current page */
+  lang: Lang;
+}
+
+const other = Astro.props.lang === 'en' ? 'de' : 'en';
+const name = { en: 'English', de: 'Deutsch' }[other];
+---
+
+{/* Drawn flags, because Windows has no flag emojis */}
+<a class="language" href={homeText[other].url} lang={other} hreflang={other} aria-label={name} title={name}>
+  {
+    other === 'de' ? (
+      <svg viewBox="0 0 30 20" aria-hidden="true">
+        <path fill="#000" d="M0 0h30v7H0z" />
+        <path fill="#D00" d="M0 6.67h30v7H0z" />
+        <path fill="#FFCE00" d="M0 13.33h30V20H0z" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 60 40" aria-hidden="true">
+        <path fill="#012169" d="M0 0h60v40H0z" />
+        <path stroke="#FFF" stroke-width="8" d="M0 0l60 40M60 0L0 40" />
+        <path fill="#C8102E" d="M0 0l30 20h-5.4L0 3.6zM60 0L30 20v-3.6L54.6 0zM60 40L30 20h5.4L60 36.4zM0 40l30-20v3.6L5.4 40z" />
+        <path stroke="#FFF" stroke-width="13" d="M30 0v40M0 20h60" />
+        <path stroke="#C8102E" stroke-width="8" d="M30 0v40M0 20h60" />
+      </svg>
+    )
+  }
+</a>

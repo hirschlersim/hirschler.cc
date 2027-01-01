@@ -1,0 +1,106 @@
+---
+import { homeText, type Lang } from '../home-text';
+import Base from '../layouts/Base.astro';
+import { getProjects } from '../lib/projects';
+import { portfolio } from '../portfolio.config';
+import ProjectCard from './ProjectCard.astro';
+import StepResponse from './StepResponse.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const text = homeText[lang];
+const projects = await getProjects();
+---
+
+<Base title="Simon Hirschler" description={text.metaDescription} lang={lang} translated>
+  <main id="content">
+    <header class="hero">
+      <StepResponse label={text.plot} />
+
+      <h1>Simon Hirschler</h1>
+
+      <p class="lead">{text.lead}</p>
+      <p>{text.work}</p>
+      <ul class="actions">
+        <li><a href="mailto:hirschlersim@gmail.com">{text.email}</a></li>
+        <li><a href={`https://github.com/${portfolio.githubUser}`}>GitHub</a></li>
+        {portfolio.linkedInUrl && <li><a href={portfolio.linkedInUrl}>LinkedIn</a></li>}
+        {portfolio.cvUrl && <li><a href={portfolio.cvUrl}>{text.cv}</a></li>}
+      </ul>
+    </header>
+
+    <section aria-labelledby="projects">
+      <h2 id="projects">{text.projects}</h2>
+      <ul class="cards">
+        {projects.map((project) => <ProjectCard project={project} lang={lang} />)}
+      </ul>
+    </section>
+
+    <section class="row" aria-labelledby="about">
+      <h2 id="about">{text.about}</h2>
+      <div>
+      <p>{text.interestsIntro}</p>
+      <ul class="interests">
+        {text.interests.map((interest) => <li>{interest}</li>)}
+      </ul>
+      <p class="statement">{text.statement}</p>
+      </div>
+    </section>
+
+    <section class="row" aria-labelledby="learning">
+      <h2 id="learning">{text.learning}</h2>
+      <div>
+      <ul class="goals">
+        {text.goals.map((goal) => <li>{goal}</li>)}
+      </ul>
+      </div>
+    </section>
+
+    <section class="row" aria-labelledby="tech">
+      <h2 id="tech">{text.tech}</h2>
+      <div>
+      <dl class="tech">
+        <div>
+          <dt>{text.languages}</dt>
+          <dd>
+            <ul class="chips">
+              <li style="--brand:#3776AB">Python</li>
+              <li style="--brand:#00599C">C++</li>
+              <li style="--brand:#A8B9CC">C</li>
+              <li style="--brand:#E16737">MATLAB</li>
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>{text.hardware}</dt>
+          <dd>
+            <ul class="chips">
+              <li style="--brand:#004B87">National Instruments</li>
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>DevOps</dt>
+          <dd>
+            <ul class="chips">
+              <li style="--brand:#2496ED">Docker</li>
+              <li style="--brand:#F05032">Git</li>
+              <li style="--brand:#FCC624">Linux</li>
+            </ul>
+          </dd>
+        </div>
+      </dl>
+      </div>
+    </section>
+
+    <section class="row" aria-labelledby="contact">
+      <h2 id="contact">{text.contact}</h2>
+      <div>
+      <p>{text.email}: <a href="mailto:hirschlersim@gmail.com">hirschlersim@gmail.com</a><br />GitHub: <a href="https://github.com/hirschlersim">hirschlersim</a></p>
+      </div>
+    </section>
+  </main>
+</Base>
