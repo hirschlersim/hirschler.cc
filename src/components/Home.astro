@@ -33,7 +33,8 @@ const projects = await getProjects();
     </header>
 
     <section aria-labelledby="projects">
-      <h2 id="projects">{text.projects}</h2>
+      <h2 id="projects" lang="en">{text.projects}</h2>
+      <p>{text.projectsIntro}</p>
       {text.projectsNote && <p>{text.projectsNote}</p>}
       <ul class="cards">
         {projects.map((project) => <ProjectCard project={project} lang={lang} />)}
