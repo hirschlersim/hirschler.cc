@@ -27,8 +27,8 @@ export const portfolio: PortfolioConfig = {
       alt: 'Two LEGO EV3 robots with AprilTag markers on top and static grippers at the front, standing on a table.',
     },
     VeloSense: {
-      path: 'docs/pocket_fft.png',
-      alt: 'Averaged vibration spectrum of four test rides from 0 to 230 Hz.',
+      path: 'docs/pocket_iso_bands.png',
+      alt: 'Bar chart of ISO vibration scores for four test rides at 3.0 and 5.0 bar.',
     },
   },
 };
